@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>RSC CrackLab</title>
+
+    <meta
+        name="description"
+        content="RSC CrackLab - laboratorio educativo para análisis de hashes y archivos protegidos en Kali Linux."
+    >
+
+    <link
+        rel="icon"
+        href="assets/rsc-cracklab.png"
+    >
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+        <a class="brand" href="#">
+            <img
+                src="assets/rsc-cracklab.png"
+                alt="RSC CrackLab"
+            >
+            <span>RSC CrackLab</span>
+        </a>
+
+        <nav>
+            <a href="#features">Funciones</a>
+            <a href="#formats">Formatos</a>
+            <a href="#install">Instalación</a>
+            <a href="#rsc">RSC</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="container hero-grid">
+
+        <div class="hero-copy">
+            <div class="version">
+                RSC CRACKLAB 0.1.0
+            </div>
+
+            <h1>
+                Analice.<br>
+                <span>Comprenda.</span><br>
+                Aprenda.
+            </h1>
+
+            <p>
+                Laboratorio educativo para análisis de hashes,
+                archivos comprimidos, documentos PDF y Microsoft
+                Office protegidos mediante wordlists.
+            </p>
+
+            <div class="buttons">
+                <a
+                    class="button primary"
+                    href="#install"
+                >
+                    Instalar en Kali
+                </a>
+
+                <a
+                    class="button secondary"
+                    href="#"
+                    id="github-link"
+                >
+                    GitHub
+                </a>
+            </div>
+
+            <div class="badges">
+                <span>Kali Linux</span>
+                <span>Python 3</span>
+                <span>PySide6</span>
+                <span>GUI + CLI</span>
+            </div>
+        </div>
+
+        <div class="hero-logo">
+            <img
+                src="assets/rsc-cracklab.png"
+                alt="Logo RSC CrackLab"
+            >
+        </div>
+
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+
+        <div class="section-title">
+            <small>CAPACIDADES</small>
+            <h2>Un laboratorio, múltiples motores</h2>
+        </div>
+
+        <div class="cards">
+
+            <article class="card">
+                <strong>#</strong>
+                <h3>Hashes</h3>
+                <p>
+                    Detección automática y búsqueda mediante
+                    wordlists.
+                </p>
+            </article>
+
+            <article class="card">
+                <strong>7Z</strong>
+                <h3>Archivos comprimidos</h3>
+                <p>
+                    ZIP, RAR4, RAR5 y 7Z AES.
+                </p>
+            </article>
+
+            <article class="card">
+                <strong>PDF</strong>
+                <h3>Documentos PDF</h3>
+                <p>
+                    Standard Security Handler R2 hasta R6.
+                </p>
+            </article>
+
+            <article class="card">
+                <strong>DOC</strong>
+                <h3>Microsoft Office</h3>
+                <p>
+                    DOCX, XLSX y PPTX protegidos.
+                </p>
+            </article>
+
+        </div>
+
+    </div>
+</section>
+
+<section class="section alternate" id="formats">
+    <div class="container">
+
+        <div class="section-title">
+            <small>FORMATOS</small>
+            <h2>Cobertura actual</h2>
+        </div>
+
+        <div class="formats">
+            <div><b>ZIP</b><span>ZipCrypto</span></div>
+            <div><b>RAR</b><span>RAR4 / RAR5</span></div>
+            <div><b>7Z</b><span>7zAES</span></div>
+            <div><b>PDF</b><span>R2 - R6</span></div>
+            <div><b>DOCX</b><span>Office</span></div>
+            <div><b>XLSX</b><span>Office</span></div>
+            <div><b>PPTX</b><span>Office</span></div>
+            <div><b>HASH</b><span>Wordlists</span></div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section" id="install">
+    <div class="container install-grid">
+
+        <div>
+            <div class="section-title left">
+                <small>INSTALACIÓN</small>
+                <h2>Preparado para Kali Linux</h2>
+            </div>
+
+            <p class="muted">
+                Descargue la release oficial, verifique el SHA-256
+                e instale el paquete mediante APT.
+            </p>
+
+            <a
+                class="button primary"
+                href="#"
+                id="download-link"
+            >
+                Descargar RSC CrackLab 0.1.0
+            </a>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-title">
+                kali@rsc:~$
+            </div>
+
+            <pre>
+sha256sum -c SHA256SUMS
+
+sudo apt install ./rsc-cracklab_0.1.0_amd64.deb
+
+rsc-cracklab
+
+rsc-cracklab-cli --version
+            </pre>
+        </div>
+
+    </div>
+</section>
+
+<section class="section rsc" id="rsc">
+    <div class="container section-title">
+        <small>RSC</small>
+
+        <h2>
+            Routing, Switching, Cyber<br>
+            y mucho más!!
+        </h2>
+
+        <p class="muted">
+            Aprendizaje práctico de redes,
+            infraestructura y ciberseguridad.
+        </p>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <div class="container footer">
+        <div>
+            <b>RSC CrackLab</b>
+            <span>Routing • Switching • Cyber</span>
+        </div>
+
+        <span>Versión 0.1.0</span>
+    </div>
+</footer>
+
+</body>
+</html>
