@@ -54,6 +54,9 @@ class RarAnalysis:
     encryption_type: str
     password_check_available: bool
     supported_for_search: bool
+    header_kdf_count: int | None = None
+    header_salt: bytes | None = None
+    header_check_value: bytes | None = None
     encrypted_file_count: int = 0
     encrypted_files: list[RarEncryptedFileInfo] = field(
         default_factory=list
@@ -421,6 +424,10 @@ def _analyze_rar5(
     encrypted_headers = False
     global_password_check = False
 
+    header_kdf_count = None
+    header_salt = None
+    header_check_value = None
+
     encrypted_files: list[
         RarEncryptedFileInfo
     ] = []
@@ -537,6 +544,43 @@ def _analyze_rar5(
                     encryption_flags & 0x0001
                 )
 
+                if offset >= len(header_data):
+                    raise RarAnalysisError(
+                        "KDF count RAR5 incompleto."
+                    )
+
+                header_kdf_count = header_data[
+                    offset
+                ]
+                offset += 1
+
+                if offset + 16 > len(header_data):
+                    raise RarAnalysisError(
+                        "Salt RAR5 incompleto."
+                    )
+
+                header_salt = bytes(
+                    header_data[
+                        offset:
+                        offset + 16
+                    ]
+                )
+                offset += 16
+
+                if global_password_check:
+                    if offset + 12 > len(header_data):
+                        raise RarAnalysisError(
+                            "Password Check RAR5 incompleto."
+                        )
+
+                    header_check_value = bytes(
+                        header_data[
+                            offset:
+                            offset + 12
+                        ]
+                    )
+                    offset += 12
+
                 #
                 # Con cabeceras globalmente cifradas no podemos
                 # continuar interpretando los siguientes headers
@@ -601,7 +645,15 @@ def _analyze_rar5(
             password_check_available=(
                 global_password_check
             ),
-            supported_for_search=False,
+            supported_for_search=(
+                global_password_check
+                and header_kdf_count is not None
+                and header_salt is not None
+                and header_check_value is not None
+            ),
+            header_kdf_count=header_kdf_count,
+            header_salt=header_salt,
+            header_check_value=header_check_value,
             encrypted_file_count=0,
             encrypted_files=[],
         )
@@ -624,7 +676,11 @@ def _analyze_rar5(
             password_check_available=(
                 password_check_available
             ),
-            supported_for_search=False,
+            supported_for_search=any(
+                entry.password_check_available
+                and entry.check_value is not None
+                for entry in encrypted_files
+            ),
             encrypted_file_count=(
                 len(encrypted_files)
             ),

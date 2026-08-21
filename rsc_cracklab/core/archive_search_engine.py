@@ -17,6 +17,12 @@ from rsc_cracklab.core.search_engine import (
     calculate_workers,
     get_batch_size,
 )
+from rsc_cracklab.core.zip_aes import (
+    ZipAesError,
+    analyze_zip_aes,
+    verify_zip_aes_password,
+)
+
 from rsc_cracklab.targets.zip_archive import (
     ZipAnalysisError,
     analyze_zip,
@@ -90,11 +96,46 @@ def search_zip_password(
             "El ZIP no está protegido con contraseña."
         )
 
-    if analysis.encryption_type != "ZipCrypto probable":
+    zip_aes_info = None
+
+    if analysis.encryption_type == "ZipCrypto probable":
+
+        def verify_candidate(candidate):
+            return verify_password(
+                archive_path,
+                candidate,
+            )
+
+        engine_name = "ZipCrypto"
+
+    elif analysis.encryption_type == "ZIP AES":
+
+        try:
+            zip_aes_info = analyze_zip_aes(
+                archive_path
+            )
+
+        except ZipAesError as exc:
+            raise ZipAnalysisError(
+                str(exc)
+            ) from exc
+
+        def verify_candidate(candidate):
+            return verify_zip_aes_password(
+                zip_aes_info,
+                candidate,
+            )
+
+        engine_name = (
+            f"ZIP AES-"
+            f"{zip_aes_info.key_size * 8} "
+            f"AE-{zip_aes_info.vendor_version}"
+        )
+
+    else:
         raise ZipAnalysisError(
-            "Esta versión del motor solo soporta "
-            "ZipCrypto. "
-            f"Detectado: {analysis.encryption_type}"
+            "Cifrado ZIP todavía no soportado: "
+            f"{analysis.encryption_type}"
         )
 
     profile = (
@@ -128,6 +169,10 @@ def search_zip_password(
         status_callback(
             f"Cifrado detectado: "
             f"{analysis.encryption_type}."
+        )
+
+        status_callback(
+            f"Motor seleccionado: {engine_name}."
         )
 
         status_callback(
@@ -199,9 +244,8 @@ def search_zip_password(
 
             checked += 1
 
-            if verify_password(
-                archive_path,
-                candidate,
+            if verify_candidate(
+                candidate
             ):
                 elapsed = (
                     time.perf_counter()
@@ -838,36 +882,76 @@ def search_rar_password(
 
     if analysis.rar_version == "RAR5":
 
-        if not analysis.encrypted_files:
-            raise RarAnalysisError(
-                "No se encontraron archivos RAR5 cifrados."
+        if analysis.encrypted_headers:
+
+            if not analysis.password_check_available:
+                raise RarAnalysisError(
+                    "El RAR5 con cabeceras cifradas no contiene "
+                    "Password Check utilizable."
+                )
+
+            if (
+                analysis.header_kdf_count is None
+                or analysis.header_salt is None
+                or analysis.header_check_value is None
+            ):
+                raise RarAnalysisError(
+                    "El RAR5 con cabeceras cifradas no contiene "
+                    "los parámetros necesarios para búsqueda."
+                )
+
+            check_function = _check_rar5_batch
+
+            check_args = (
+                analysis.header_salt,
+                analysis.header_kdf_count,
+                analysis.header_check_value,
             )
 
-        entry = analysis.encrypted_files[0]
-
-        if not entry.password_check_available:
-            raise RarAnalysisError(
-                "El RAR5 no contiene Password Check utilizable."
+            entry_kdf_count = (
+                analysis.header_kdf_count
             )
 
-        if not entry.check_value:
-            raise RarAnalysisError(
-                "El RAR5 no contiene Check Value."
+            engine_name = (
+                "RAR5 Header Encryption"
             )
 
-        check_function = _check_rar5_batch
+        else:
 
-        check_args = (
-            entry.salt,
-            entry.kdf_count,
-            entry.check_value,
-        )
+            if not analysis.encrypted_files:
+                raise RarAnalysisError(
+                    "No se encontraron archivos RAR5 cifrados."
+                )
+
+            entry = analysis.encrypted_files[0]
+
+            if not entry.password_check_available:
+                raise RarAnalysisError(
+                    "El RAR5 no contiene Password Check utilizable."
+                )
+
+            if not entry.check_value:
+                raise RarAnalysisError(
+                    "El RAR5 no contiene Check Value."
+                )
+
+            check_function = _check_rar5_batch
+
+            check_args = (
+                entry.salt,
+                entry.kdf_count,
+                entry.check_value,
+            )
+
+            entry_kdf_count = (
+                entry.kdf_count
+            )
+
+            engine_name = "RAR5"
 
         batch_size = RAR_BATCH_SIZES[
             profile
         ]
-
-        engine_name = "RAR5"
 
         if status_callback:
             status_callback(
@@ -885,8 +969,8 @@ def search_rar_password(
 
             status_callback(
                 f"KDF count: "
-                f"{entry.kdf_count} "
-                f"({1 << entry.kdf_count:,} iteraciones)."
+                f"{entry_kdf_count} "
+                f"({1 << entry_kdf_count:,} iteraciones)."
             )
 
     elif analysis.rar_version == "RAR4":

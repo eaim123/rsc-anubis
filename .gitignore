@@ -56,3 +56,9 @@ Thumbs.db
 # Configuración local
 *.ini
 *.local
+
+# Portable PyInstaller build
+.venv-build/
+build-pyinstaller/
+dist-pyinstaller/
+*.spec

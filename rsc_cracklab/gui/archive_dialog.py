@@ -711,7 +711,10 @@ class ArchiveDialog(QDialog):
             supported = (
                 analysis.encrypted
                 and analysis.encryption_type
-                == "ZipCrypto probable"
+                in (
+                    "ZipCrypto probable",
+                    "ZIP AES",
+                )
             )
 
             self.search_button.setEnabled(
@@ -739,6 +742,15 @@ class ArchiveDialog(QDialog):
                 self.log(
                     "ZIP compatible con búsqueda."
                 )
+
+                if (
+                    analysis.encryption_type
+                    == "ZIP AES"
+                ):
+                    self.log(
+                        "Motor: ZIP AES / "
+                        "PBKDF2-HMAC-SHA1."
+                    )
 
             return
 
@@ -913,8 +925,7 @@ class ArchiveDialog(QDialog):
             #
             rar5_supported = (
                 analysis.rar_version == "RAR5"
-                and analysis.encrypted_file_count > 0
-                and analysis.password_check_available
+                and analysis.supported_for_search
             )
 
             rar4_entry = None

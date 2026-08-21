@@ -119,13 +119,24 @@ def command_start(_args) -> int:
         exist_ok=True,
     )
 
-    python = Path(sys.executable)
+    if getattr(sys, "frozen", False):
+        command = [
+            sys.executable,
+            "__rsc_cracklab_gui__",
+        ]
 
-    command = [
-        str(python),
-        "-m",
-        "rsc_cracklab.gui.main",
-    ]
+        launch_cwd = None
+
+    else:
+        command = [
+            sys.executable,
+            "-m",
+            "rsc_cracklab.gui.main",
+        ]
+
+        launch_cwd = str(
+            PROJECT_DIR
+        )
 
     try:
         log_handle = LOG_FILE.open(
@@ -142,7 +153,7 @@ def command_start(_args) -> int:
     try:
         process = subprocess.Popen(
             command,
-            cwd=str(PROJECT_DIR),
+            cwd=launch_cwd,
             stdin=subprocess.DEVNULL,
             stdout=log_handle,
             stderr=subprocess.STDOUT,

@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import zipfile
+import zlib
 
 
 class ZipAnalysisError(Exception):
@@ -232,6 +233,7 @@ def verify_password(
                 RuntimeError,
                 zipfile.BadZipFile,
                 ValueError,
+                zlib.error,
             ):
                 return False
 
