@@ -40,7 +40,7 @@ class OfficeDialog(QDialog):
         super().__init__(parent)
 
         self.setWindowTitle(
-            "RSC CrackLab - Microsoft Office protegido"
+            "RSC Anubis - Microsoft Office protegido"
         )
 
         self.resize(

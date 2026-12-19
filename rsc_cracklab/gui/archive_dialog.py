@@ -48,7 +48,7 @@ class ArchiveDialog(QDialog):
         super().__init__(parent)
 
         self.setWindowTitle(
-            "RSC CrackLab - Archivos comprimidos"
+            "RSC Anubis - Archivos comprimidos"
         )
 
         self.resize(
@@ -1046,7 +1046,7 @@ class ArchiveDialog(QDialog):
         QMessageBox.warning(
             self,
             "Formato no soportado",
-            "Actualmente RSC CrackLab admite "
+            "Actualmente RSC Anubis admite "
             "archivos ZIP y RAR.",
         )
 

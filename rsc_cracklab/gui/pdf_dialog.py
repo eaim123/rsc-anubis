@@ -40,7 +40,7 @@ class PdfDialog(QDialog):
         super().__init__(parent)
 
         self.setWindowTitle(
-            "RSC CrackLab - Documentos protegidos"
+            "RSC Anubis - Documentos protegidos"
         )
 
         self.resize(

@@ -1,12 +1,12 @@
-# RSC CrackLab
+# RSC Anubis
 
-RSC CrackLab es una aplicación educativa para Kali Linux orientada al análisis local de hashes y archivos protegidos mediante wordlists.
+RSC Anubis es una aplicación educativa para Kali Linux orientada al análisis local de hashes y archivos protegidos mediante wordlists.
 
 Forma parte del ecosistema RSC — Routing, Switching, Cyber y mucho más!!
 
 ## Versión actual
 
-RSC CrackLab 0.1.0
+RSC Anubis 0.1.0
 
 ## Funcionalidades
 
@@ -49,7 +49,7 @@ sha256sum -c SHA256SUMS
 
 ## Uso responsable
 
-RSC CrackLab está diseñado para aprendizaje, laboratorios, recuperación de contraseñas propias y auditorías expresamente autorizadas.
+RSC Anubis está diseñado para aprendizaje, laboratorios, recuperación de contraseñas propias y auditorías expresamente autorizadas.
 
 ## RSC
 

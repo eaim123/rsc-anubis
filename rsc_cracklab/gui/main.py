@@ -1267,7 +1267,7 @@ class MainWindow(QMainWindow):
         else:
             self.log(
                 "ZIP compatible con el motor "
-                "actual de CrackLab."
+                "actual de Anubis."
             )
 
             QMessageBox.information(
