@@ -278,3 +278,33 @@ QProgressBar {
     font-size: 10px;
 }
 
+
+QLabel#sectionTitle {
+    color: #d6b46b;
+    font-size: 13px;
+    font-weight: bold;
+    padding-top: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #29384a;
+}
+
+QTableWidget#analysisTable {
+    background-color: #111a26;
+    alternate-background-color: #162230;
+    border: 1px solid #29384a;
+    border-radius: 6px;
+    selection-background-color: #29384a;
+    selection-color: #d6b46b;
+}
+
+QTableWidget#analysisTable::item {
+    padding: 4px;
+}
+
+QTableWidget#analysisTable QHeaderView::section {
+    background-color: #1b2939;
+    color: #d6b46b;
+    font-weight: bold;
+    border: none;
+    padding: 7px;
+}

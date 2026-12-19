@@ -179,18 +179,17 @@ class MainWindow(QMainWindow):
         )
 
         root.setSpacing(
-            10
+            8
         )
 
 
-        title = QLabel("RSC ANUBIS")
-        title.setStyleSheet(
-            "color: #d6b46b; font-size: 25px; font-weight: bold;"
-        )
+        title = QLabel("Hash Analyzer")
+        title.setObjectName("pageTitle")
 
         subtitle = QLabel(
-            "Cryptographic Analysis Workspace"
+            "Análisis e identificación de hashes"
         )
+        subtitle.setObjectName("muted")
 
         root.addWidget(title)
         root.addWidget(subtitle)
@@ -198,6 +197,9 @@ class MainWindow(QMainWindow):
         #
         # ARCHIVO DE HASHES
         #
+        section = QLabel("HASH INPUT")
+        section.setObjectName("sectionTitle")
+        root.addWidget(section)
         root.addWidget(QLabel("Archivo de hashes"))
 
         file_row = QHBoxLayout()
@@ -231,7 +233,7 @@ class MainWindow(QMainWindow):
         self.hash_text.setPlaceholderText(
             "Un hash por línea..."
         )
-        self.hash_text.setMaximumHeight(120)
+        self.hash_text.setMaximumHeight(75)
 
         root.addWidget(self.hash_text)
 
@@ -310,32 +312,33 @@ class MainWindow(QMainWindow):
             clear_button
         )
 
-        buttons_row.addWidget(
-            archive_button
-        )
-
-        buttons_row.addWidget(
-            pdf_button
-        )
-
-        buttons_row.addWidget(
-            office_button
-        )
-
         buttons_row.addStretch()
-
-        buttons_row.addWidget(
-            about_button
-        )
-
         root.addLayout(buttons_row)
+
+        tools_row = QHBoxLayout()
+        tools_row.addWidget(archive_button)
+        tools_row.addWidget(pdf_button)
+        tools_row.addWidget(office_button)
+        tools_row.addStretch()
+        tools_row.addWidget(about_button)
+
+        root.addLayout(tools_row)
 
         #
         # TABLA DE RESULTADOS
         #
+        section = QLabel("ANALYSIS RESULTS")
+        section.setObjectName("sectionTitle")
+        root.addWidget(section)
+
         self.table = QTableWidget()
-        self.table.setMinimumHeight(190)
-        self.table.setMaximumHeight(240)
+        self.table.setObjectName("analysisTable")
+        self.table.setAlternatingRowColors(True)
+        self.table.setShowGrid(False)
+        self.table.verticalHeader().setVisible(False)
+        self.table.verticalHeader().setDefaultSectionSize(28)
+        self.table.setMinimumHeight(100)
+        self.table.setMaximumHeight(120)
         self.table.setColumnCount(5)
 
         self.table.setHorizontalHeaderLabels(
@@ -357,6 +360,9 @@ class MainWindow(QMainWindow):
         #
         # WORDLIST
         #
+        section = QLabel("CONFIGURATION")
+        section.setObjectName("sectionTitle")
+        root.addWidget(section)
         root.addWidget(QLabel("Wordlist"))
 
         wordlist_row = QHBoxLayout()
@@ -710,7 +716,7 @@ class MainWindow(QMainWindow):
 
         self.status_box = QPlainTextEdit()
         self.status_box.setReadOnly(True)
-        self.status_box.setMaximumHeight(130)
+        self.status_box.setMaximumHeight(100)
 
         root.addWidget(
             self.status_box

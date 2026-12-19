@@ -49,7 +49,7 @@ class AnubisWorkspace(QWidget):
 
         modules = [
             ("Dashboard", "SP_ComputerIcon"),
-            ("Workspace", "SP_FileDialogContentsView"),
+            ("Hash Analyzer", "SP_FileDialogContentsView"),
         ]
 
         for index, (name, icon) in enumerate(modules):
