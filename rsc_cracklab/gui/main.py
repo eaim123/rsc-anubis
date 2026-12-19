@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle(f"RSC Anubis v{__version__}")
 
-        # Icono oficial de RSC CrackLab.
+        # Icono oficial de RSC Anubis.
         icon_path = (
             Path(__file__).resolve().parent.parent
             / "assets"
@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
         self.archive_path: Path | None = None
         self.archive_analysis = None
 
-        # Preferencias persistentes de RSC CrackLab.
+        # Preferencias persistentes de RSC Anubis.
         self.settings = QSettings(
             "RSC",
             "CrackLab",
@@ -379,17 +379,13 @@ class MainWindow(QMainWindow):
             clear_button
         )
 
+        buttons_row.addWidget(archive_button)
+        buttons_row.addWidget(pdf_button)
+        buttons_row.addWidget(office_button)
         buttons_row.addStretch()
-        root.addLayout(buttons_row)
-
-        tools_row = QHBoxLayout()
-        tools_row.addWidget(archive_button)
-        tools_row.addWidget(pdf_button)
-        tools_row.addWidget(office_button)
-        tools_row.addStretch()
         about_button.hide()
 
-        root.addLayout(tools_row)
+        root.addLayout(buttons_row)
 
         #
         # TABLA DE RESULTADOS
@@ -928,9 +924,9 @@ class MainWindow(QMainWindow):
     def show_about(self):
         QMessageBox.about(
             self,
-            "Acerca de RSC CrackLab",
+            "Acerca de RSC Anubis",
             (
-                f"<h2>RSC CrackLab</h2>"
+                f"<h2>RSC Anubis</h2>"
                 f"<p><b>Versión {__version__}</b></p>"
                 "<p>"
                 "Herramienta educativa para auditoría local "
@@ -945,7 +941,7 @@ class MainWindow(QMainWindow):
                 "</p>"
                 "<hr>"
                 "<p>"
-                "RSC CrackLab está diseñado para prácticas "
+                "RSC Anubis está diseñado para prácticas "
                 "controladas, laboratorios de ciberseguridad "
                 "y aprendizaje."
                 "</p>"
@@ -1262,7 +1258,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "Cifrado no soportado",
-                "RSC CrackLab detectó:\n\n"
+                "RSC Anubis detectó:\n\n"
                 f"{analysis.encryption_type}\n\n"
                 "Esta versión permite búsqueda "
                 "sobre ZIP con ZipCrypto.",
