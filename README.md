@@ -1,8 +1,24 @@
-# RSC Anubis
+<p align="center">
+  <img src="docs/assets/anubis.png" width="500" alt="RSC Anubis">
+</p>
+
+<h1 align="center">RSC Anubis</h1>
+
+<p align="center">
+  <b>Cryptographic Analysis & Password Auditing</b>
+</p>
+
+<p align="center">
+  Kali Linux | Python | PySide6 | RSC Pantheon
+</p>
+
+---
 
 RSC Anubis es una aplicación educativa para Kali Linux orientada al análisis local de hashes y archivos protegidos mediante wordlists.
 
 Forma parte del ecosistema RSC — Routing, Switching, Cyber y mucho más!!
+
+Anteriormente conocido como RSC CrackLab.
 
 ## Versión actual
 
