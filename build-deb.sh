@@ -55,7 +55,7 @@ TMP_DPKG="$HOME/tmp-dpkg-rsc-cracklab"
 
 echo
 echo "========================================================="
-echo " RSC CrackLab - Portable Debian Builder"
+echo " RSC Anubis - Portable Debian Builder"
 echo " Version: $VERSION"
 echo " Desarrollado por: Eddy Infante M"
 echo "========================================================="
@@ -209,7 +209,7 @@ cat > "$BUILD_ROOT/usr/bin/rsc-cracklab" <<'LAUNCHERGUI'
 APP="/opt/rsc-cracklab/app/rsc-cracklab"
 
 if [ ! -x "$APP" ]; then
-    echo "ERROR: RSC CrackLab no está disponible."
+    echo "ERROR: RSC Anubis no está disponible."
     exit 1
 fi
 
@@ -228,7 +228,7 @@ cat > "$BUILD_ROOT/usr/bin/rsc-cracklab-cli" <<'LAUNCHERCLI'
 APP="/opt/rsc-cracklab/app/rsc-cracklab"
 
 if [ ! -x "$APP" ]; then
-    echo "ERROR: RSC CrackLab no está disponible."
+    echo "ERROR: RSC Anubis no está disponible."
     exit 1
 fi
 
@@ -253,7 +253,7 @@ Priority: optional
 Architecture: $ARCH
 Maintainer: Eddy Infante M
 Depends: 7zip, file, libxcb-cursor0
-Description: RSC CrackLab
+Description: RSC Anubis
  Herramienta educativa para análisis de hashes y documentos
  protegidos, con soporte para ZIP, RAR, 7Z, PDF y Microsoft Office.
 EOFCONTROL
@@ -319,21 +319,21 @@ echo "[8/10] Creando integración gráfica..."
 cat > "$BUILD_ROOT/usr/share/applications/rsc-cracklab.desktop" <<'EOFDESKTOP'
 [Desktop Entry]
 Type=Application
-Name=RSC CrackLab
+Name=RSC Anubis
 Comment=Laboratorio educativo de análisis y recuperación de contraseñas
 Exec=/usr/bin/rsc-cracklab
 Icon=rsc-cracklab
 Terminal=false
 Categories=System;Security;
 StartupNotify=true
-Keywords=RSC;CrackLab;Hashes;Password;Security;Cybersecurity;
+Keywords=RSC;Anubis;Hashes;Password;Security;Cybersecurity;
 EOFDESKTOP
 
 chmod 644 \
     "$BUILD_ROOT/usr/share/applications/rsc-cracklab.desktop"
 
 cp \
-    "$PROJECT_DIR/rsc_cracklab/assets/rsc-cracklab.png" \
+    "$PROJECT_DIR/rsc_cracklab/assets/anubis.png" \
     "$BUILD_ROOT/usr/share/icons/hicolor/256x256/apps/rsc-cracklab.png"
 
 chmod 644 \
