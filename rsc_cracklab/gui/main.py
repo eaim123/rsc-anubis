@@ -65,20 +65,33 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle(f"RSC CrackLab v{__version__}")
+        self.setWindowTitle(f"RSC Anubis v{__version__}")
 
         # Icono oficial de RSC CrackLab.
         icon_path = (
             Path(__file__).resolve().parent.parent
             / "assets"
-            / "rsc-cracklab.png"
+            / "anubis.png"
         )
 
         if icon_path.is_file():
             self.setWindowIcon(
                 QIcon(str(icon_path))
             )
-        self.resize(1320, 920)
+        self.resize(1150, 740)
+
+        # ANUBIS_THEME_V1
+        theme_path = (
+            Path(__file__).resolve().parent
+            / "themes"
+            / "anubis.qss"
+        )
+
+        if theme_path.is_file():
+            self.setStyleSheet(
+                theme_path.read_text(encoding="utf-8")
+            )
+
 
         self.hash_file: Path | None = None
         self.wordlist_path: Path | None = None
@@ -159,24 +172,24 @@ class MainWindow(QMainWindow):
         self.scroll_layout = root
 
         root.setContentsMargins(
-            34,
-            28,
-            34,
-            28,
+            20,
+            16,
+            20,
+            16,
         )
 
         root.setSpacing(
-            18
+            10
         )
 
 
-        title = QLabel("RSC CrackLab")
+        title = QLabel("RSC ANUBIS")
         title.setStyleSheet(
-            "font-size: 30px; font-weight: bold;"
+            "color: #d6b46b; font-size: 25px; font-weight: bold;"
         )
 
         subtitle = QLabel(
-            "Auditoría local de hashes mediante wordlists"
+            "Cryptographic Analysis Workspace"
         )
 
         root.addWidget(title)
@@ -731,9 +744,9 @@ class MainWindow(QMainWindow):
         footer.setStyleSheet(
             """
             QLabel#footer {
-                color: #8aa6ba;
-                background-color: #071018;
-                border-top: 1px solid #1b4d68;
+                color: #8495a8;
+                background-color: #101925;
+                border-top: 1px solid #263345;
                 font-size: 12px;
                 font-weight: 500;
                 padding-left: 12px;

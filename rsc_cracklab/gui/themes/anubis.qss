@@ -1,0 +1,261 @@
+QWidget {
+    background-color: #0b111b;
+    color: #dce4ee;
+    font-family: "DejaVu Sans";
+    font-size: 13px;
+}
+
+QFrame#sidebar {
+    background-color: #101925;
+    border-right: 1px solid #263345;
+}
+
+QFrame#header {
+    background-color: #101925;
+    border-bottom: 1px solid #263345;
+}
+
+QFrame#metric {
+    background-color: #141f2d;
+    border: 1px solid #29384a;
+    border-radius: 10px;
+}
+
+QLabel#brand {
+    color: #d6b46b;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QLabel#motto {
+    color: #8495a8;
+    font-size: 10px;
+}
+
+QLabel#pageTitle {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+QLabel#muted {
+    color: #8495a8;
+}
+
+QLabel#metricValue {
+    color: #d6b46b;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+    color: #aab9ca;
+}
+
+QPushButton:hover {
+    background-color: #1c2939;
+    color: #ffffff;
+}
+
+QPushButton:checked {
+    background-color: #292b28;
+    border: 1px solid #705d38;
+    color: #e2c27c;
+}
+
+QLabel#footer {
+    color: #8495a8;
+    font-size: 10px;
+}
+
+QScrollArea {
+    border: none;
+}
+
+/* ANUBIS_RESOURCES_V2 */
+
+QProgressBar {
+    background-color: #0b111b;
+    border: 1px solid #29384a;
+    border-radius: 5px;
+    height: 17px;
+    text-align: center;
+    color: #ffffff;
+    font-size: 11px;
+}
+
+QProgressBar::chunk {
+    background-color: #a38448;
+    border-radius: 4px;
+}
+
+QStatusBar {
+    background-color: #101925;
+    color: #8495a8;
+    border-top: 1px solid #263345;
+    font-size: 11px;
+}
+
+
+
+/* ANUBIS_VISUAL_FIX */
+
+QLabel {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#metricValue {
+    color: #d6b46b;
+    font-size: 25px;
+    font-weight: bold;
+    min-height: 32px;
+}
+
+QLabel#brand {
+    background-color: transparent;
+}
+
+QLabel#muted {
+    background-color: transparent;
+}
+
+QScrollArea {
+    background-color: #0b111b;
+    border: none;
+}
+
+QScrollBar:vertical {
+    background: #101925;
+    width: 8px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #384658;
+    border-radius: 4px;
+    min-height: 25px;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+
+/* ANUBIS_CONTROLS_V2 */
+
+QLineEdit, QPlainTextEdit, QComboBox {
+    background-color: #101925;
+    color: #dce4ee;
+    border: 1px solid #344252;
+    border-radius: 6px;
+    padding: 8px;
+    selection-background-color: #705d38;
+}
+
+QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {
+    border: 1px solid #d6b46b;
+}
+
+QPushButton {
+    background-color: #1c2939;
+    border: 1px solid #344252;
+    border-radius: 6px;
+    padding: 9px 16px;
+    text-align: center;
+    color: #dce4ee;
+}
+
+QPushButton:hover {
+    background-color: #292b28;
+    border-color: #d6b46b;
+    color: #e2c27c;
+}
+
+QPushButton:pressed {
+    background-color: #705d38;
+}
+
+QPushButton:disabled {
+    background-color: #141f2d;
+    color: #526174;
+    border-color: #263345;
+}
+
+QTableWidget {
+    background-color: #101925;
+    alternate-background-color: #141f2d;
+    gridline-color: #263345;
+    border: 1px solid #344252;
+    border-radius: 6px;
+    selection-background-color: #705d38;
+}
+
+QHeaderView::section {
+    background-color: #1c2939;
+    color: #d6b46b;
+    padding: 8px;
+    border: none;
+    border-bottom: 1px solid #344252;
+    font-weight: bold;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #141f2d;
+    color: #dce4ee;
+    selection-background-color: #705d38;
+    border: 1px solid #344252;
+}
+
+QToolTip {
+    background-color: #141f2d;
+    color: #dce4ee;
+    border: 1px solid #d6b46b;
+    padding: 5px;
+}
+
+/* ANUBIS_COMPACT_LAYOUT */
+
+QWidget {
+    font-size: 12px;
+}
+
+QPushButton {
+    padding: 6px 10px;
+}
+
+QLineEdit, QPlainTextEdit, QComboBox {
+    padding: 5px;
+}
+
+QHeaderView::section {
+    padding: 6px;
+}
+
+/* ANUBIS_SIDEBAR_V3 */
+
+QFrame#sidebar QPushButton {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    text-align: left;
+    padding: 10px 12px;
+    color: #aab9ca;
+}
+
+QFrame#sidebar QPushButton:hover {
+    background-color: #1c2939;
+    color: #ffffff;
+}
+
+QFrame#sidebar QPushButton:checked {
+    background-color: #292b28;
+    border: 1px solid #705d38;
+    color: #e2c27c;
+}
+
