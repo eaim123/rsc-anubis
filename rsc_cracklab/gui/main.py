@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, QThread, QTimer, Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QPixmap
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -121,6 +121,23 @@ class MainWindow(QMainWindow):
         self.build_ui()
         self.prepare_default_wordlist()
 
+    # ANUBIS_CENTER_WINDOW
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(0, self.center_window)
+
+    def center_window(self):
+        screen = self.screen()
+
+        if screen is None:
+            return
+
+        area = screen.availableGeometry()
+        geometry = self.frameGeometry()
+        geometry.moveCenter(area.center())
+        self.move(geometry.topLeft())
+
     def build_ui(self):
 
         # =====================================================
@@ -157,9 +174,13 @@ class MainWindow(QMainWindow):
             content
         )
 
-        self.setCentralWidget(
-            scroll
-        )
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(0, 0, 0, 0)
+        container_layout.setSpacing(0)
+        container_layout.addWidget(scroll, 1)
+
+        self.setCentralWidget(container)
 
         # Guardamos referencia por si después la necesitamos.
         self.scroll = scroll
@@ -191,8 +212,38 @@ class MainWindow(QMainWindow):
         )
         subtitle.setObjectName("muted")
 
-        root.addWidget(title)
-        root.addWidget(subtitle)
+        header = QHBoxLayout()
+        header.setSpacing(16)
+
+        heading = QVBoxLayout()
+        heading.setSpacing(4)
+        heading.addWidget(title)
+        heading.addWidget(subtitle)
+        heading.addStretch()
+
+        header.addLayout(heading, 1)
+
+        artwork = QLabel()
+        artwork.setAlignment(Qt.AlignmentFlag.AlignRight)
+
+        image_path = (
+            Path(__file__).resolve().parent.parent
+            / "assets" / "anubis.png"
+        )
+
+        pixmap = QPixmap(str(image_path))
+
+        if not pixmap.isNull():
+            artwork.setPixmap(
+                pixmap.scaled(
+                    280, 110,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation
+                )
+            )
+            header.addWidget(artwork)
+
+        root.addLayout(header)
 
         #
         # ARCHIVO DE HASHES
@@ -320,7 +371,7 @@ class MainWindow(QMainWindow):
         tools_row.addWidget(pdf_button)
         tools_row.addWidget(office_button)
         tools_row.addStretch()
-        tools_row.addWidget(about_button)
+        about_button.hide()
 
         root.addLayout(tools_row)
 
@@ -761,24 +812,8 @@ class MainWindow(QMainWindow):
             """
         )
 
-        root.addSpacing(
-            8
-        )
-
-        root.addWidget(
-            footer
-        )
-
-        # Zona inferior de desplazamiento.
-        #
-        # Esto permite que, al llegar al final de la barra,
-        # el footer suba completamente dentro del viewport
-        # en lugar de quedar cortado contra el borde inferior.
-        root.addSpacing(
-            100
-        )
-
-        footer.raise_()
+        footer.setFixedHeight(32)
+        container_layout.addWidget(footer)
 
         # El tamaño final del contenido se recalcula cuando
         # Qt ya terminó de construir todos los widgets.
