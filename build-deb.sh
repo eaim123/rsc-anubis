@@ -168,6 +168,8 @@ cd "$PROJECT_DIR"
     --workpath "$PYI_BUILD" \
     --specpath "$PROJECT_DIR" \
     --paths "$PROJECT_DIR" \
+    --add-data "$PROJECT_DIR/rsc_cracklab/assets:rsc_cracklab/assets" \
+    --add-data "$PROJECT_DIR/rsc_cracklab/gui/themes:rsc_cracklab/gui/themes" \
     --collect-all rsc_cracklab \
     --collect-all PySide6 \
     --collect-all olefile \
