@@ -49,15 +49,15 @@ RSC Anubis 0.1.0
 
 ## Instalación
 
-sudo apt install ./rsc-cracklab_0.1.0_amd64.deb
+sudo apt install ./rsc-anubis_0.1.0_amd64.deb
 
 ## GUI
 
-rsc-cracklab
+rsc-anubis
 
 ## CLI
 
-rsc-cracklab-cli --help
+rsc-anubis-cli --help
 
 ## Verificación
 

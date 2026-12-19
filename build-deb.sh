@@ -40,7 +40,7 @@ PYVERSION
 )"
 
 ARCH="amd64"
-PACKAGE_NAME="rsc-cracklab"
+PACKAGE_NAME="rsc-anubis"
 
 BUILD_ROOT="$PROJECT_DIR/build-deb/${PACKAGE_NAME}_${VERSION}_${ARCH}"
 
@@ -50,7 +50,7 @@ PYI_DIST="$PROJECT_DIR/dist-pyinstaller"
 DIST_DIR="$PROJECT_DIR/dist"
 DEB_FILE="$DIST_DIR/${PACKAGE_NAME}_${VERSION}_${ARCH}.deb"
 
-TMP_DPKG="$HOME/tmp-dpkg-rsc-cracklab"
+TMP_DPKG="$HOME/tmp-dpkg-rsc-anubis"
 
 
 echo
@@ -141,7 +141,7 @@ rm -rf "$PYI_DIST"
 mkdir -p "$DIST_DIR"
 
 mkdir -p "$BUILD_ROOT/DEBIAN"
-mkdir -p "$BUILD_ROOT/opt/rsc-cracklab/app"
+mkdir -p "$BUILD_ROOT/opt/rsc-anubis/app"
 mkdir -p "$BUILD_ROOT/usr/bin"
 
 mkdir -p \
@@ -163,7 +163,7 @@ cd "$PROJECT_DIR"
     --noconfirm \
     --clean \
     --onedir \
-    --name rsc-cracklab \
+    --name rsc-anubis \
     --distpath "$PYI_DIST" \
     --workpath "$PYI_BUILD" \
     --specpath "$PROJECT_DIR" \
@@ -173,7 +173,7 @@ cd "$PROJECT_DIR"
     --collect-all olefile \
     "$PROJECT_DIR/rsc_cracklab_runtime.py"
 
-APP_BUILD="$PYI_DIST/rsc-cracklab/rsc-cracklab"
+APP_BUILD="$PYI_DIST/rsc-anubis/rsc-anubis"
 
 if [ ! -x "$APP_BUILD" ]; then
     echo "ERROR: no se generó la aplicación onedir."
@@ -190,11 +190,11 @@ echo "      OK: aplicación generada"
 echo "[5/10] Copiando aplicación..."
 
 cp -a \
-    "$PYI_DIST/rsc-cracklab/." \
-    "$BUILD_ROOT/opt/rsc-cracklab/app/"
+    "$PYI_DIST/rsc-anubis/." \
+    "$BUILD_ROOT/opt/rsc-anubis/app/"
 
 chmod 755 \
-    "$BUILD_ROOT/opt/rsc-cracklab/app/rsc-cracklab"
+    "$BUILD_ROOT/opt/rsc-anubis/app/rsc-anubis"
 
 
 # ---------------------------------------------------------
@@ -203,10 +203,10 @@ chmod 755 \
 
 echo "[6/10] Creando launchers..."
 
-cat > "$BUILD_ROOT/usr/bin/rsc-cracklab" <<'LAUNCHERGUI'
+cat > "$BUILD_ROOT/usr/bin/rsc-anubis" <<'LAUNCHERGUI'
 #!/bin/sh
 
-APP="/opt/rsc-cracklab/app/rsc-cracklab"
+APP="/opt/rsc-anubis/app/rsc-anubis"
 
 if [ ! -x "$APP" ]; then
     echo "ERROR: RSC Anubis no está disponible."
@@ -219,13 +219,13 @@ exec "$APP" \
 LAUNCHERGUI
 
 chmod 755 \
-    "$BUILD_ROOT/usr/bin/rsc-cracklab"
+    "$BUILD_ROOT/usr/bin/rsc-anubis"
 
 
-cat > "$BUILD_ROOT/usr/bin/rsc-cracklab-cli" <<'LAUNCHERCLI'
+cat > "$BUILD_ROOT/usr/bin/rsc-anubis-cli" <<'LAUNCHERCLI'
 #!/bin/sh
 
-APP="/opt/rsc-cracklab/app/rsc-cracklab"
+APP="/opt/rsc-anubis/app/rsc-anubis"
 
 if [ ! -x "$APP" ]; then
     echo "ERROR: RSC Anubis no está disponible."
@@ -236,7 +236,7 @@ exec "$APP" "$@"
 LAUNCHERCLI
 
 chmod 755 \
-    "$BUILD_ROOT/usr/bin/rsc-cracklab-cli"
+    "$BUILD_ROOT/usr/bin/rsc-anubis-cli"
 
 
 # ---------------------------------------------------------
@@ -246,7 +246,7 @@ chmod 755 \
 echo "[7/10] Creando metadata Debian..."
 
 cat > "$BUILD_ROOT/DEBIAN/control" <<EOFCONTROL
-Package: rsc-cracklab
+Package: rsc-anubis
 Version: $VERSION
 Section: utils
 Priority: optional
@@ -316,13 +316,13 @@ chmod 755 \
 
 echo "[8/10] Creando integración gráfica..."
 
-cat > "$BUILD_ROOT/usr/share/applications/rsc-cracklab.desktop" <<'EOFDESKTOP'
+cat > "$BUILD_ROOT/usr/share/applications/rsc-anubis.desktop" <<'EOFDESKTOP'
 [Desktop Entry]
 Type=Application
 Name=RSC Anubis
 Comment=Laboratorio educativo de análisis y recuperación de contraseñas
-Exec=/usr/bin/rsc-cracklab
-Icon=rsc-cracklab
+Exec=/usr/bin/rsc-anubis
+Icon=rsc-anubis
 Terminal=false
 Categories=System;Security;
 StartupNotify=true
@@ -330,14 +330,14 @@ Keywords=RSC;Anubis;Hashes;Password;Security;Cybersecurity;
 EOFDESKTOP
 
 chmod 644 \
-    "$BUILD_ROOT/usr/share/applications/rsc-cracklab.desktop"
+    "$BUILD_ROOT/usr/share/applications/rsc-anubis.desktop"
 
 cp \
     "$PROJECT_DIR/rsc_cracklab/assets/anubis.png" \
-    "$BUILD_ROOT/usr/share/icons/hicolor/256x256/apps/rsc-cracklab.png"
+    "$BUILD_ROOT/usr/share/icons/hicolor/256x256/apps/rsc-anubis.png"
 
 chmod 644 \
-    "$BUILD_ROOT/usr/share/icons/hicolor/256x256/apps/rsc-cracklab.png"
+    "$BUILD_ROOT/usr/share/icons/hicolor/256x256/apps/rsc-anubis.png"
 
 
 # ---------------------------------------------------------
@@ -391,7 +391,7 @@ fi
 echo
 echo "===== VENV DENTRO DEL PAQUETE ====="
 
-if [ -e "$BUILD_ROOT/opt/rsc-cracklab/.venv" ]; then
+if [ -e "$BUILD_ROOT/opt/rsc-anubis/.venv" ]; then
     echo "ERROR: existe un .venv dentro del paquete"
     exit 1
 else
