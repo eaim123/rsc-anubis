@@ -22,12 +22,12 @@ def metric(title, value, description):
     frame.setObjectName("metric")
 
     layout = QVBoxLayout(frame)
-    frame.setMinimumHeight(105)
-    layout.setContentsMargins(16, 10, 16, 10)
+    frame.setFixedHeight(78)
+    layout.setContentsMargins(12, 6, 12, 6)
     layout.setSpacing(3)
     layout.addWidget(label(title, "muted"))
     value_label = label(value, "metricValue")
-    value_label.setMinimumHeight(32)
+    value_label.setMinimumHeight(26)
     layout.addWidget(value_label)
     layout.addWidget(label(description, "muted"))
 
@@ -89,7 +89,7 @@ class DashboardWidget(QWidget):
         frame.setObjectName("metric")
 
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(20, 15, 20, 15)
+        layout.setContentsMargins(14, 8, 14, 8)
 
         layout.addWidget(label("SYSTEM RESOURCES", "muted"))
 
@@ -112,7 +112,7 @@ class DashboardWidget(QWidget):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(24, 18, 24, 18)
-        layout.setSpacing(12)
+        layout.setSpacing(8)
 
         layout.addWidget(label("Dashboard", "pageTitle"))
         layout.addWidget(
@@ -120,20 +120,20 @@ class DashboardWidget(QWidget):
         )
 
         grid = QGridLayout()
-        grid.setSpacing(10)
+        grid.setSpacing(8)
 
         grid.addWidget(
             metric("Sistema", "LISTO", "Interfaz local"), 0, 0
         )
         grid.addWidget(
             metric("CPU", str(os.cpu_count() or 1),
-                   "Procesadores lógicos"), 0, 1
+                   "Procesadores"), 0, 1
         )
         grid.addWidget(
-            metric("Sesiones", "0", "Sesiones registradas"), 1, 0
+            metric("Sesiones", "0", "Registradas"), 0, 2
         )
         grid.addWidget(
-            metric("Versión", __version__, "Development"), 1, 1
+            metric("Versión", __version__, "Development"), 0, 3
         )
 
         layout.addLayout(grid)
@@ -167,7 +167,7 @@ class DashboardWidget(QWidget):
                 artwork.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 artwork.setPixmap(
                     pixmap.scaled(
-                        850, 190,
+                        850, 240,
                         Qt.AspectRatioMode.KeepAspectRatio,
                         Qt.TransformationMode.SmoothTransformation
                     )
@@ -183,6 +183,7 @@ class DashboardWidget(QWidget):
         welcome_layout.addWidget(subtitle)
         # Espacio optimizado para el banner
 
+        layout.addSpacing(35)
         layout.addWidget(welcome)
         layout.addStretch()
 

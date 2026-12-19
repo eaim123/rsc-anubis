@@ -259,3 +259,22 @@ QFrame#sidebar QPushButton:checked {
     color: #e2c27c;
 }
 
+
+/* ANUBIS_COMPACT_DASHBOARD */
+
+QLabel#metricValue {
+    font-size: 22px;
+    min-height: 26px;
+}
+
+QFrame#metric {
+    border-radius: 8px;
+}
+
+QProgressBar {
+    height: 12px;
+    min-height: 12px;
+    max-height: 12px;
+    font-size: 10px;
+}
+
