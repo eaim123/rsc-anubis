@@ -212,19 +212,22 @@ class MainWindow(QMainWindow):
         )
         subtitle.setObjectName("muted")
 
-        header = QHBoxLayout()
-        header.setSpacing(16)
+        header = QGridLayout()
+        header.setSpacing(0)
 
         heading = QVBoxLayout()
         heading.setSpacing(4)
         heading.addWidget(title)
         heading.addWidget(subtitle)
-        heading.addStretch()
 
-        header.addLayout(heading, 1)
+        header.addLayout(
+            heading, 0, 0,
+            Qt.AlignmentFlag.AlignVCenter
+        )
 
         artwork = QLabel()
-        artwork.setAlignment(Qt.AlignmentFlag.AlignRight)
+        artwork.setFixedSize(280, 110)
+        artwork.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         image_path = (
             Path(__file__).resolve().parent.parent
@@ -241,7 +244,20 @@ class MainWindow(QMainWindow):
                     Qt.TransformationMode.SmoothTransformation
                 )
             )
-            header.addWidget(artwork)
+
+        header.addWidget(
+            artwork, 0, 1,
+            Qt.AlignmentFlag.AlignCenter
+        )
+
+        side_width = heading.sizeHint().width()
+
+        header.setColumnMinimumWidth(0, side_width)
+        header.setColumnMinimumWidth(2, side_width)
+
+        header.setColumnStretch(0, 1)
+        header.setColumnStretch(1, 0)
+        header.setColumnStretch(2, 1)
 
         root.addLayout(header)
 
