@@ -1,8 +1,12 @@
+from PySide6.QtWidgets import QHeaderView, QAbstractItemView
+from rsc_cracklab.core.hash_detector import detect_hash
+from PySide6.QtWidgets import QTableWidgetItem
+from pathlib import Path
 from PySide6.QtWidgets import (
     QWidget, QLabel, QFrame,
     QVBoxLayout, QHBoxLayout, QLineEdit,
     QPlainTextEdit, QPushButton,
-    QTableWidget, QScrollArea
+    QTableWidget, QScrollArea, QFileDialog
 )
 
 
@@ -42,7 +46,8 @@ def create_hash_analyzer_view():
     file_edit = QLineEdit()
     file_edit.setPlaceholderText("Seleccione un archivo...")
     row.addWidget(file_edit)
-    row.addWidget(QPushButton("Examinar"))
+    browse = QPushButton("Examinar")
+    row.addWidget(browse)
     body.addLayout(row)
 
     hash_text = QPlainTextEdit()
@@ -51,8 +56,10 @@ def create_hash_analyzer_view():
     body.addWidget(hash_text)
 
     row = QHBoxLayout()
-    row.addWidget(QPushButton("Analizar hashes"))
-    row.addWidget(QPushButton("Limpiar"))
+    analyze = QPushButton("Analizar hashes")
+    row.addWidget(analyze)
+    clear = QPushButton("Limpiar")
+    row.addWidget(clear)
     row.addStretch()
     body.addLayout(row)
 
@@ -68,7 +75,31 @@ def create_hash_analyzer_view():
     table.horizontalHeader().setStretchLastSection(True)
     table.verticalHeader().hide()
     table.setShowGrid(False)
-    table.setFixedHeight(105)
+    table.setMinimumHeight(140)
+    table.setAlternatingRowColors(True)
+
+    table.setEditTriggers(
+        QAbstractItemView.EditTrigger.NoEditTriggers
+    )
+
+    table.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+
+    header = table.horizontalHeader()
+
+    header.setSectionResizeMode(
+        0, QHeaderView.ResizeMode.Stretch
+    )
+
+    for column in (1, 2, 3):
+        header.setSectionResizeMode(
+            column, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+    header.setSectionResizeMode(
+        4, QHeaderView.ResizeMode.Stretch
+    )
     body.addWidget(table)
 
     # ACTIVITY LOG
@@ -84,4 +115,67 @@ def create_hash_analyzer_view():
     scroll = QScrollArea()
     scroll.setWidgetResizable(True)
     scroll.setWidget(page)
+    def browse_file():
+        filename, _ = QFileDialog.getOpenFileName(
+            page, "Seleccionar archivo de hashes",
+            "", "Archivos de texto (*.txt);;Todos (*)"
+        )
+
+        if filename:
+            try:
+                content = Path(filename).read_text(
+                    encoding="utf-8", errors="replace"
+                )
+                file_edit.setText(filename)
+                hash_text.setPlainText(content)
+                log.appendPlainText("Archivo cargado correctamente")
+            except OSError as exc:
+                log.appendPlainText(str(exc))
+
+    def clear_all():
+        file_edit.clear()
+        hash_text.clear()
+        table.setRowCount(0)
+        log.clear()
+
+    def analyze_hashes():
+        values = [
+            line.strip()
+            for line in hash_text.toPlainText().splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+        table.setRowCount(0)
+
+        if not values:
+            log.appendPlainText("Ingrese al menos un hash.")
+            return
+
+        table.setRowCount(len(values))
+
+        for index, value in enumerate(values):
+            result = detect_hash(value)
+
+            fields = [
+                result.original,
+                result.hash_type,
+                result.confidence,
+                result.status,
+                result.details,
+            ]
+
+            for column, field in enumerate(fields):
+                table.setItem(
+                    index, column,
+                    QTableWidgetItem(str(field))
+                )
+
+        log.appendPlainText(
+            f"Analisis completado: {len(values)} hash(es)."
+        )
+
+    analyze.clicked.connect(analyze_hashes)
+    browse.clicked.connect(browse_file)
+    clear.clicked.connect(clear_all)
+
     return scroll
