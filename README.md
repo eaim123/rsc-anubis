@@ -1,3 +1,4 @@
+ 
 <p align="center">
   <img src="docs/assets/anubis.png" width="500" alt="RSC Anubis">
 </p>
@@ -22,7 +23,29 @@ Anteriormente conocido como RSC CrackLab.
 
 ## Versión actual
 
-RSC Anubis 0.1.0
+**RSC Anubis 0.2.0**
+
+## Descarga
+
+[Descargar RSC Anubis 0.2.0 para Kali Linux (AMD64)](https://github.com/eaim123/rsc-anubis/releases/download/v0.2.0/rsc-anubis_0.2.0_amd64.deb)
+
+## Instalación
+
+```bash
+sudo apt install ./rsc-anubis_0.2.0_amd64.deb
+```
+
+## GUI
+
+```bash
+rsc-anubis
+```
+
+## CLI
+
+```bash
+rsc-anubis --help
+```
 
 ## Funcionalidades
 
@@ -47,21 +70,11 @@ RSC Anubis 0.1.0
 - Office Agile Encryption
 - Office Standard Encryption
 
-## Instalación
-
-sudo apt install ./rsc-anubis_0.1.0_amd64.deb
-
-## GUI
-
-rsc-anubis
-
-## CLI
-
-rsc-anubis-cli --help
-
 ## Verificación
 
+```bash
 sha256sum -c SHA256SUMS
+```
 
 ## Uso responsable
 
