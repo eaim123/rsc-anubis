@@ -15,7 +15,6 @@ from rsc_cracklab.core.search_engine import (
     DEFAULT_PERFORMANCE_PROFILE,
     PERFORMANCE_PROFILES,
     calculate_workers,
-    get_batch_size,
 )
 from rsc_cracklab.core.zip_aes import (
     ZipAesError,
@@ -60,6 +59,93 @@ def count_candidates(
     return total
 
 
+ZIP_CRYPTO_BATCH_SIZES = {
+    "eco": 2_000,
+    "balanced": 5_000,
+    "maximum": 10_000,
+}
+
+ZIP_AES_BATCH_SIZES = {
+    "eco": 8,
+    "balanced": 16,
+    "maximum": 32,
+}
+
+
+def _check_zip_crypto_batch(
+    archive_path: str,
+    batch: list[bytes],
+) -> dict:
+    """
+    Comprueba un lote ZipCrypto dentro de un proceso independiente.
+    """
+
+    checked = 0
+    last_candidate = b""
+
+    for candidate_bytes in batch:
+        checked += 1
+        last_candidate = candidate_bytes
+
+        if verify_password(
+            archive_path,
+            candidate_bytes,
+        ):
+            return {
+                "found": True,
+                "word": candidate_bytes.decode(
+                    "utf-8",
+                    errors="replace",
+                ),
+                "checked": checked,
+                "last_candidate": candidate_bytes,
+            }
+
+    return {
+        "found": False,
+        "word": None,
+        "checked": checked,
+        "last_candidate": last_candidate,
+    }
+
+
+def _check_zip_aes_batch(
+    zip_aes_info: "ZipAesInfo",
+    batch: list[bytes],
+) -> dict:
+    """
+    Comprueba un lote ZIP AES dentro de un proceso independiente.
+    """
+
+    checked = 0
+    last_candidate = b""
+
+    for candidate_bytes in batch:
+        checked += 1
+        last_candidate = candidate_bytes
+
+        if verify_zip_aes_password(
+            zip_aes_info,
+            candidate_bytes,
+        ):
+            return {
+                "found": True,
+                "word": candidate_bytes.decode(
+                    "utf-8",
+                    errors="replace",
+                ),
+                "checked": checked,
+                "last_candidate": candidate_bytes,
+            }
+
+    return {
+        "found": False,
+        "word": None,
+        "checked": checked,
+        "last_candidate": last_candidate,
+    }
+
+
 def search_zip_password(
     archive_path: str | Path,
     wordlist_path: str | Path,
@@ -100,11 +186,13 @@ def search_zip_password(
 
     if analysis.encryption_type == "ZipCrypto probable":
 
-        def verify_candidate(candidate):
-            return verify_password(
-                archive_path,
-                candidate,
-            )
+        check_function = _check_zip_crypto_batch
+
+        check_args = (
+            str(archive_path),
+        )
+
+        batch_size_table = ZIP_CRYPTO_BATCH_SIZES
 
         engine_name = "ZipCrypto"
 
@@ -120,11 +208,13 @@ def search_zip_password(
                 str(exc)
             ) from exc
 
-        def verify_candidate(candidate):
-            return verify_zip_aes_password(
-                zip_aes_info,
-                candidate,
-            )
+        check_function = _check_zip_aes_batch
+
+        check_args = (
+            zip_aes_info,
+        )
+
+        batch_size_table = ZIP_AES_BATCH_SIZES
 
         engine_name = (
             f"ZIP AES-"
@@ -157,9 +247,9 @@ def search_zip_password(
         cpu_total,
     )
 
-    batch_size = get_batch_size(
+    batch_size = batch_size_table[
         profile
-    )
+    ]
 
     if status_callback:
         status_callback(
@@ -173,6 +263,12 @@ def search_zip_password(
 
         status_callback(
             f"Motor seleccionado: {engine_name}."
+        )
+
+        status_callback(
+            f"CPU disponibles: {cpu_total} | "
+            f"Workers: {workers} | "
+            f"Lote: {batch_size}."
         )
 
         status_callback(
@@ -199,11 +295,63 @@ def search_zip_password(
     checked = 0
     last_update = started_at
 
-    with wordlist_path.open(
-        "rb"
-    ) as file:
+    max_inflight = max(
+        workers,
+        workers * 2,
+    )
 
-        for raw_line in file:
+    context = multiprocessing.get_context(
+        "spawn"
+    )
+
+    executor = ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=context,
+    )
+
+    batches = iter(
+        _iter_rar_batches(
+            wordlist_path,
+            batch_size,
+        )
+    )
+
+    pending = {}
+
+    next_candidate_index = 0
+
+    try:
+        for _ in range(
+            max_inflight
+        ):
+            try:
+                batch = next(
+                    batches
+                )
+
+            except StopIteration:
+                break
+
+            batch_start = (
+                next_candidate_index
+            )
+
+            next_candidate_index += len(
+                batch
+            )
+
+            future = executor.submit(
+                check_function,
+                *check_args,
+                batch,
+            )
+
+            pending[future] = {
+                "size": len(batch),
+                "start": batch_start,
+            }
+
+        while pending:
 
             if (
                 stop_callback
@@ -220,6 +368,9 @@ def search_zip_password(
                     else 0.0
                 )
 
+                for future in pending:
+                    future.cancel()
+
                 return {
                     "status": "stopped",
                     "found": False,
@@ -227,46 +378,7 @@ def search_zip_password(
                     "total": total_candidates,
                     "elapsed": elapsed,
                     "speed": speed,
-                    "workers": 1,
-                    "cpu_total": cpu_total,
-                    "batch_size": batch_size,
-                    "profile": profile,
-                }
-
-            candidate_bytes = raw_line.rstrip(
-                b"\r\n"
-            )
-
-            candidate = candidate_bytes.decode(
-                "utf-8",
-                errors="replace",
-            )
-
-            checked += 1
-
-            if verify_candidate(
-                candidate
-            ):
-                elapsed = (
-                    time.perf_counter()
-                    - started_at
-                )
-
-                speed = (
-                    checked / elapsed
-                    if elapsed > 0
-                    else 0.0
-                )
-
-                return {
-                    "status": "found",
-                    "found": True,
-                    "word": candidate,
-                    "checked": checked,
-                    "total": total_candidates,
-                    "elapsed": elapsed,
-                    "speed": speed,
-                    "workers": 1,
+                    "workers": workers,
                     "cpu_total": cpu_total,
                     "batch_size": batch_size,
                     "profile": profile,
@@ -275,87 +387,213 @@ def search_zip_password(
                     ),
                 }
 
-            now = time.perf_counter()
+            done, _ = wait(
+                pending,
+                timeout=0.10,
+                return_when=FIRST_COMPLETED,
+            )
 
-            if (
-                progress_callback
-                and now - last_update >= 0.10
-            ):
-                elapsed = (
-                    now - started_at
+            if not done:
+                continue
+
+            for future in done:
+
+                batch_meta = pending.pop(
+                    future,
+                    None,
                 )
 
-                speed = (
-                    checked / elapsed
-                    if elapsed > 0
-                    else 0.0
+                if batch_meta is None:
+                    continue
+
+                result = future.result()
+
+                checked += int(
+                    result.get(
+                        "checked",
+                        0,
+                    )
                 )
 
-                remaining = max(
-                    0,
-                    total_candidates - checked,
+                raw_candidate = result.get(
+                    "last_candidate",
+                    b"",
                 )
 
-                eta = (
-                    remaining / speed
-                    if speed > 0
-                    else None
+                candidate_text = (
+                    raw_candidate.decode(
+                        "utf-8",
+                        errors="replace",
+                    )
                 )
 
-                percent = (
-                    checked
-                    / total_candidates
-                    * 100
-                )
+                if result.get(
+                    "found"
+                ):
+                    elapsed = (
+                        time.perf_counter()
+                        - started_at
+                    )
 
-                progress_callback(
-                    {
-                        "checked": checked,
-                        "total": total_candidates,
-                        "percent": min(
-                            percent,
-                            100.0,
+                    logical_checked = (
+                        int(
+                            batch_meta[
+                                "start"
+                            ]
+                        )
+                        + int(
+                            result.get(
+                                "checked",
+                                0,
+                            )
+                        )
+                    )
+
+                    speed = (
+                        logical_checked
+                        / elapsed
+                        if elapsed > 0
+                        else 0.0
+                    )
+
+                    for other in pending:
+                        other.cancel()
+
+                    return {
+                        "status": "found",
+                        "found": True,
+                        "word": result.get(
+                            "word"
                         ),
-                        "speed": speed,
+                        "checked": logical_checked,
+                        "total": total_candidates,
                         "elapsed": elapsed,
-                        "eta": eta,
-                        "candidate": candidate,
-                        "workers": 1,
+                        "speed": speed,
+                        "workers": workers,
                         "cpu_total": cpu_total,
                         "batch_size": batch_size,
                         "profile": profile,
+                        "encryption_type": (
+                            analysis.encryption_type
+                        ),
                     }
-                )
 
-                last_update = now
+                try:
+                    next_batch = next(
+                        batches
+                    )
 
-    elapsed = (
-        time.perf_counter()
-        - started_at
-    )
+                    batch_start = (
+                        next_candidate_index
+                    )
 
-    speed = (
-        checked / elapsed
-        if elapsed > 0
-        else 0.0
-    )
+                    next_candidate_index += len(
+                        next_batch
+                    )
 
-    return {
-        "status": "completed",
-        "found": False,
-        "checked": checked,
-        "total": total_candidates,
-        "elapsed": elapsed,
-        "speed": speed,
-        "workers": 1,
-        "cpu_total": cpu_total,
-        "batch_size": batch_size,
-        "profile": profile,
-        "encryption_type": (
-            analysis.encryption_type
-        ),
-    }
+                    new_future = executor.submit(
+                        check_function,
+                        *check_args,
+                        next_batch,
+                    )
 
+                    pending[new_future] = {
+                        "size": len(
+                            next_batch
+                        ),
+                        "start": batch_start,
+                    }
+
+                except StopIteration:
+                    pass
+
+                now = time.perf_counter()
+
+                if (
+                    progress_callback
+                    and now - last_update >= 0.10
+                ):
+                    elapsed = (
+                        now - started_at
+                    )
+
+                    speed = (
+                        checked / elapsed
+                        if elapsed > 0
+                        else 0.0
+                    )
+
+                    remaining = max(
+                        0,
+                        total_candidates
+                        - checked,
+                    )
+
+                    eta = (
+                        remaining / speed
+                        if speed > 0
+                        else None
+                    )
+
+                    percent = (
+                        checked
+                        / total_candidates
+                        * 100
+                    )
+
+                    progress_callback(
+                        {
+                            "checked": checked,
+                            "total": total_candidates,
+                            "percent": min(
+                                percent,
+                                100.0,
+                            ),
+                            "speed": speed,
+                            "elapsed": elapsed,
+                            "eta": eta,
+                            "candidate": candidate_text,
+                            "workers": workers,
+                            "cpu_total": cpu_total,
+                            "batch_size": batch_size,
+                            "profile": profile,
+                        }
+                    )
+
+                    last_update = now
+
+        elapsed = (
+            time.perf_counter()
+            - started_at
+        )
+
+        speed = (
+            checked / elapsed
+            if elapsed > 0
+            else 0.0
+        )
+
+        return {
+            "status": "completed",
+            "found": False,
+            "checked": checked,
+            "total": total_candidates,
+            "elapsed": elapsed,
+            "speed": speed,
+            "workers": workers,
+            "cpu_total": cpu_total,
+            "batch_size": batch_size,
+            "profile": profile,
+            "encryption_type": (
+                analysis.encryption_type
+            ),
+        }
+
+    finally:
+        executor.shutdown(
+            wait=True,
+            cancel_futures=True,
+        )
 
 
 RAR_BATCH_SIZES = {
@@ -539,6 +777,52 @@ def _iter_rar_batches(
             yield batch
 
 
+SEVENZIP_BATCH_SIZES = {
+    "eco": 2,
+    "balanced": 4,
+    "maximum": 8,
+}
+
+
+def _check_7z_batch(
+    archive_path: str,
+    batch: list[bytes],
+) -> dict:
+    """
+    Comprueba un lote 7z dentro de un proceso independiente.
+    """
+
+    checked = 0
+    last_candidate = b""
+
+    for candidate_bytes in batch:
+        checked += 1
+        last_candidate = candidate_bytes
+
+        candidate = candidate_bytes.decode(
+            "utf-8",
+            errors="replace",
+        )
+
+        if verify_7z_password(
+            archive_path,
+            candidate,
+        ):
+            return {
+                "found": True,
+                "word": candidate,
+                "checked": checked,
+                "last_candidate": candidate_bytes,
+            }
+
+    return {
+        "found": False,
+        "word": None,
+        "checked": checked,
+        "last_candidate": last_candidate,
+    }
+
+
 def search_7z_password(
     archive_path: str | Path,
     wordlist_path: str | Path,
@@ -596,16 +880,20 @@ def search_7z_password(
         or 1
     )
 
-    #
-    # Primera versión 7z:
-    # un proceso secuencial que invoca backend 7-Zip.
-    # Primero priorizamos estabilidad.
-    #
-    workers = 1
-
-    batch_size = get_batch_size(
-        profile
+    workers = calculate_workers(
+        profile,
+        cpu_total,
     )
+
+    check_function = _check_7z_batch
+
+    check_args = (
+        str(archive_path),
+    )
+
+    batch_size = SEVENZIP_BATCH_SIZES[
+        profile
+    ]
 
     if status_callback:
         status_callback(
@@ -622,6 +910,11 @@ def search_7z_password(
         status_callback(
             "Backend 7z: "
             f"{analysis.backend}."
+        )
+        status_callback(
+            f"CPU disponibles: {cpu_total} | "
+            f"Workers: {workers} | "
+            f"Lote: {batch_size}."
         )
         status_callback(
             "Contando candidatos de la wordlist..."
@@ -646,10 +939,63 @@ def search_7z_password(
     checked = 0
     last_update = started_at
 
-    with wordlist_path.open(
-        "rb"
-    ) as file:
-        for raw_line in file:
+    max_inflight = max(
+        workers,
+        workers * 2,
+    )
+
+    context = multiprocessing.get_context(
+        "spawn"
+    )
+
+    executor = ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=context,
+    )
+
+    batches = iter(
+        _iter_rar_batches(
+            wordlist_path,
+            batch_size,
+        )
+    )
+
+    pending = {}
+
+    next_candidate_index = 0
+
+    try:
+        for _ in range(
+            max_inflight
+        ):
+            try:
+                batch = next(
+                    batches
+                )
+
+            except StopIteration:
+                break
+
+            batch_start = (
+                next_candidate_index
+            )
+
+            next_candidate_index += len(
+                batch
+            )
+
+            future = executor.submit(
+                check_function,
+                *check_args,
+                batch,
+            )
+
+            pending[future] = {
+                "size": len(batch),
+                "start": batch_start,
+            }
+
+        while pending:
 
             if (
                 stop_callback
@@ -665,6 +1011,9 @@ def search_7z_password(
                     if elapsed > 0
                     else 0.0
                 )
+
+                for future in pending:
+                    future.cancel()
 
                 return {
                     "status": "stopped",
@@ -687,141 +1036,221 @@ def search_7z_password(
                     "engine": "7zAES / 7-Zip backend",
                 }
 
-            candidate_bytes = raw_line.rstrip(
-                b"\r\n"
+            done, _ = wait(
+                pending,
+                timeout=0.10,
+                return_when=FIRST_COMPLETED,
             )
 
-            candidate = candidate_bytes.decode(
-                "utf-8",
-                errors="replace",
-            )
+            if not done:
+                continue
 
-            checked += 1
+            for future in done:
 
-            if verify_7z_password(
-                archive_path,
-                candidate,
-            ):
-                elapsed = (
-                    time.perf_counter()
-                    - started_at
+                batch_meta = pending.pop(
+                    future,
+                    None,
                 )
 
-                speed = (
-                    checked / elapsed
-                    if elapsed > 0
-                    else 0.0
+                if batch_meta is None:
+                    continue
+
+                result = future.result()
+
+                checked += int(
+                    result.get(
+                        "checked",
+                        0,
+                    )
                 )
 
-                return {
-                    "status": "found",
-                    "found": True,
-                    "word": candidate,
-                    "checked": checked,
-                    "total": total_candidates,
-                    "elapsed": elapsed,
-                    "speed": speed,
-                    "workers": workers,
-                    "cpu_total": cpu_total,
-                    "batch_size": batch_size,
-                    "profile": profile,
-                    "encryption_type": (
-                        analysis.encryption_type
-                    ),
-                    "header_encrypted": (
-                        analysis.header_encrypted
-                    ),
-                    "engine": "7zAES / 7-Zip backend",
-                }
-
-            now = time.perf_counter()
-
-            if (
-                progress_callback
-                and (
-                    now - last_update >= 0.10
-                    or checked == total_candidates
-                )
-            ):
-                elapsed = (
-                    now - started_at
+                raw_candidate = result.get(
+                    "last_candidate",
+                    b"",
                 )
 
-                speed = (
-                    checked / elapsed
-                    if elapsed > 0
-                    else 0.0
+                candidate_text = (
+                    raw_candidate.decode(
+                        "utf-8",
+                        errors="replace",
+                    )
                 )
 
-                remaining = max(
-                    0,
-                    total_candidates - checked,
-                )
+                if result.get(
+                    "found"
+                ):
+                    elapsed = (
+                        time.perf_counter()
+                        - started_at
+                    )
 
-                eta = (
-                    remaining / speed
-                    if speed > 0
-                    else None
-                )
+                    logical_checked = (
+                        int(
+                            batch_meta[
+                                "start"
+                            ]
+                        )
+                        + int(
+                            result.get(
+                                "checked",
+                                0,
+                            )
+                        )
+                    )
 
-                percent = (
-                    checked
-                    / total_candidates
-                    * 100
-                )
+                    speed = (
+                        logical_checked
+                        / elapsed
+                        if elapsed > 0
+                        else 0.0
+                    )
 
-                progress_callback(
-                    {
-                        "checked": checked,
-                        "total": total_candidates,
-                        "percent": min(
-                            percent,
-                            100.0,
+                    for other in pending:
+                        other.cancel()
+
+                    return {
+                        "status": "found",
+                        "found": True,
+                        "word": result.get(
+                            "word"
                         ),
-                        "speed": speed,
+                        "checked": logical_checked,
+                        "total": total_candidates,
                         "elapsed": elapsed,
-                        "eta": eta,
-                        "candidate": candidate,
+                        "speed": speed,
                         "workers": workers,
                         "cpu_total": cpu_total,
                         "batch_size": batch_size,
                         "profile": profile,
+                        "encryption_type": (
+                            analysis.encryption_type
+                        ),
+                        "header_encrypted": (
+                            analysis.header_encrypted
+                        ),
+                        "engine": "7zAES / 7-Zip backend",
                     }
-                )
 
-                last_update = now
+                try:
+                    next_batch = next(
+                        batches
+                    )
 
-    elapsed = (
-        time.perf_counter()
-        - started_at
-    )
+                    batch_start = (
+                        next_candidate_index
+                    )
 
-    speed = (
-        checked / elapsed
-        if elapsed > 0
-        else 0.0
-    )
+                    next_candidate_index += len(
+                        next_batch
+                    )
 
-    return {
-        "status": "not_found",
-        "found": False,
-        "word": None,
-        "checked": checked,
-        "total": total_candidates,
-        "elapsed": elapsed,
-        "speed": speed,
-        "workers": workers,
-        "cpu_total": cpu_total,
-        "batch_size": batch_size,
-        "profile": profile,
-        "encryption_type": (
-            analysis.encryption_type
-        ),
-        "header_encrypted": (
-            analysis.header_encrypted
-        ),
-        "engine": "7zAES / 7-Zip backend",
-    }
+                    new_future = executor.submit(
+                        check_function,
+                        *check_args,
+                        next_batch,
+                    )
+
+                    pending[new_future] = {
+                        "size": len(
+                            next_batch
+                        ),
+                        "start": batch_start,
+                    }
+
+                except StopIteration:
+                    pass
+
+                now = time.perf_counter()
+
+                if (
+                    progress_callback
+                    and now - last_update >= 0.10
+                ):
+                    elapsed = (
+                        now - started_at
+                    )
+
+                    speed = (
+                        checked / elapsed
+                        if elapsed > 0
+                        else 0.0
+                    )
+
+                    remaining = max(
+                        0,
+                        total_candidates - checked,
+                    )
+
+                    eta = (
+                        remaining / speed
+                        if speed > 0
+                        else None
+                    )
+
+                    percent = (
+                        checked
+                        / total_candidates
+                        * 100
+                    )
+
+                    progress_callback(
+                        {
+                            "checked": checked,
+                            "total": total_candidates,
+                            "percent": min(
+                                percent,
+                                100.0,
+                            ),
+                            "speed": speed,
+                            "elapsed": elapsed,
+                            "eta": eta,
+                            "candidate": candidate_text,
+                            "workers": workers,
+                            "cpu_total": cpu_total,
+                            "batch_size": batch_size,
+                            "profile": profile,
+                        }
+                    )
+
+                    last_update = now
+
+        elapsed = (
+            time.perf_counter()
+            - started_at
+        )
+
+        speed = (
+            checked / elapsed
+            if elapsed > 0
+            else 0.0
+        )
+
+        return {
+            "status": "not_found",
+            "found": False,
+            "word": None,
+            "checked": checked,
+            "total": total_candidates,
+            "elapsed": elapsed,
+            "speed": speed,
+            "workers": workers,
+            "cpu_total": cpu_total,
+            "batch_size": batch_size,
+            "profile": profile,
+            "encryption_type": (
+                analysis.encryption_type
+            ),
+            "header_encrypted": (
+                analysis.header_encrypted
+            ),
+            "engine": "7zAES / 7-Zip backend",
+        }
+
+    finally:
+        executor.shutdown(
+            wait=True,
+            cancel_futures=True,
+        )
 
 
 def search_rar_password(
@@ -1449,4 +1878,3 @@ def search_rar_password(
                 wait=True,
                 cancel_futures=True,
             )
-

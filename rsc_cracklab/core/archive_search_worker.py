@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Event
 
 from PySide6.QtCore import QObject, Signal, Slot
 
@@ -37,10 +38,10 @@ class ArchiveSearchWorker(QObject):
             performance_profile
         )
 
-        self._stop_requested = False
+        self._stop_requested = Event()
 
     def stop(self):
-        self._stop_requested = True
+        self._stop_requested.set()
 
     def _status_callback(
         self,
@@ -59,7 +60,7 @@ class ArchiveSearchWorker(QObject):
         )
 
     def _stop_callback(self) -> bool:
-        return self._stop_requested
+        return self._stop_requested.is_set()
 
     @Slot()
     def run(self):
