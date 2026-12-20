@@ -62,3 +62,4 @@ Thumbs.db
 build-pyinstaller/
 dist-pyinstaller/
 *.spec
+dist/*.deb
