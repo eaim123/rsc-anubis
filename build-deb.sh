@@ -171,7 +171,6 @@ cd "$PROJECT_DIR"
     --add-data "$PROJECT_DIR/rsc_cracklab/assets:rsc_cracklab/assets" \
     --add-data "$PROJECT_DIR/rsc_cracklab/gui/themes:rsc_cracklab/gui/themes" \
     --collect-all rsc_cracklab \
-    --collect-all PySide6 \
     --collect-all olefile \
     "$PROJECT_DIR/rsc_cracklab_runtime.py"
 
@@ -205,7 +204,7 @@ chmod 755 \
 
 echo "[6/10] Creando launchers..."
 
-cat > "$BUILD_ROOT/usr/bin/rsc-anubis" <<'LAUNCHERGUI'
+cat > "$BUILD_ROOT/usr/bin/rsc-anubis" <<'LAUNCHERCLI'
 #!/bin/sh
 
 APP="/opt/rsc-anubis/app/rsc-anubis"
@@ -215,10 +214,8 @@ if [ ! -x "$APP" ]; then
     exit 1
 fi
 
-exec "$APP" \
-    __rsc_cracklab_gui__ \
-    "$@"
-LAUNCHERGUI
+exec "$APP" "$@"
+LAUNCHERCLI
 
 chmod 755 \
     "$BUILD_ROOT/usr/bin/rsc-anubis"
@@ -323,7 +320,7 @@ cat > "$BUILD_ROOT/usr/share/applications/rsc-anubis.desktop" <<'EOFDESKTOP'
 Type=Application
 Name=RSC Anubis
 Comment=Laboratorio educativo de análisis y recuperación de contraseñas
-Exec=/usr/bin/rsc-anubis
+Exec=/usr/bin/rsc-anubis __rsc_cracklab_gui__
 Icon=rsc-anubis
 Terminal=false
 Categories=System;Security;

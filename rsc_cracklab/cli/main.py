@@ -213,15 +213,6 @@ def command_start(_args) -> int:
 
         return 1
 
-    print(
-        f"{APP_NAME} iniciado correctamente."
-    )
-    print(
-        f"PID: {process.pid}"
-    )
-    print(
-        "Puede cerrar esta terminal."
-    )
 
     return 0
 
