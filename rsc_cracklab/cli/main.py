@@ -30,7 +30,7 @@ from rsc_cracklab.targets.zip_archive import (
 from rsc_cracklab.version import __version__
 
 
-APP_NAME = "RSC CrackLab"
+APP_NAME = "RSC Anubis"
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
@@ -838,9 +838,9 @@ def command_zip_search(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="rsc-cracklab",
+        prog="rsc-anubis-cli",
         description=(
-            "RSC CrackLab - Auditoría local "
+            "RSC Anubis - Auditoría local "
             "de hashes mediante wordlists"
         ),
     )
