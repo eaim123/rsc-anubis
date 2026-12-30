@@ -251,7 +251,7 @@ Section: utils
 Priority: optional
 Architecture: $ARCH
 Maintainer: Eddy Infante M
-Depends: 7zip, file, libxcb-cursor0
+Depends: 7zip, file, libxcb-cursor0, libssl3, libgssapi-krb5-2
 Description: RSC Anubis
  Herramienta educativa para análisis de hashes y documentos
  protegidos, con soporte para ZIP, RAR, 7Z, PDF y Microsoft Office.

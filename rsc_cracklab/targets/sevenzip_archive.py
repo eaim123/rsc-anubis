@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -159,6 +160,11 @@ def analyze_7z(
     try:
         result = subprocess.run(
             command,
+            env={
+                key: value
+                for key, value in os.environ.items()
+                if key != "LD_LIBRARY_PATH"
+            },
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
